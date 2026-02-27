@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Refreshment Log</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            padding: 40px;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 10px;
+            width: 250px;
+        }
+        #confirmation {
+            margin-top: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Log Your Beverage</h2>
+
+<form id="drinkForm">
+    <input type="text" id="Employee Name" placeholder="Employee Name" required><br>
+    <input type="text" id="Employee ID" placeholder="Employee ID" required><br>
+
+    <select id="Beverage" required>
+        <option value="">Select Beverage</option>
+        <option value="Coffee">Coffee</option>
+        <option value="Tea">Tea</option>
+        <option value="Milk">Milk</option>
+        <option value="Boost">Boost</option>
+    </select><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<div id="confirmation"></div>
+
+<script>
+document.getElementById("drinkForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("Employee Name").value;
+    const empid = document.getElementById("Employee ID").value;
+    const beverage = document.getElementById("Beverage").value;
+
+    const receiptNo = "RCPT-" + Math.floor(Math.random() * 100000);
+
+    try {
+        const response = await fetch("https://api.airtable.com/v0/appC9M4FPfBxVs8Rs/Consumption", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer patLpBWJud3xkmDbl.ce1aca4042e513d560f9402c0d068f9f5129c868da770d1716af1d99c8dfa8fd",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fields: {
+                    "Employee Name": name,
+                    "Employee ID": empid,
+                    "Beverage": beverage
+                }
+            })
+        });
+
+        const result = await response.json();
+        console.log(result);
+
+        if (!response.ok) {
+            document.getElementById("confirmation").innerHTML =
+                "❌ " + result.error.message;
+            return;
+        }
+
+        document.getElementById("confirmation").innerHTML = `
+            <div style="border:1px solid #ccc; padding:20px; width:300px; margin:auto;">
+                <h3>Refreshment Receipt</h3>
+                <p><strong>Receipt No:</strong> ${receiptNo}</p>
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Employee ID:</strong> ${empid}</p>
+                <p><strong>Beverage:</strong> ${beverage}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
+            </div>
+        `;
+
+        document.getElementById("drinkForm").reset();
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("confirmation").innerHTML =
+            "❌ Network error occurred";
+    }
+});
+</script>
+
+</body>
+</html>
